@@ -1,0 +1,24 @@
+# Dependencias
+node_modules/
+
+# Plataformas nativas (se regeneran con "npx cap add android")
+/android/
+/ios/
+
+# Copiadas desde node_modules por scripts/copy-vendor.js
+/www/vendor/
+
+# Generados por scripts/prepare-assets.js
+/resources/*.png
+
+# Salidas de compilacion
+*.apk
+*.aab
+dist/
+build/
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.log
+.env

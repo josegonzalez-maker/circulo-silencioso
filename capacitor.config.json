@@ -1,0 +1,11 @@
+{
+  "appId": "com.circulosilencioso.aula",
+  "appName": "Círculo Silencioso",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#FFFFFF"
+  }
+}

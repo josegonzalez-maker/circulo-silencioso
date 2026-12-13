@@ -1,0 +1,24 @@
+{
+  "name": "circulo-silencioso",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Círculo Silencioso - App de cursos, talleres y documentales en video con tokens. Capacitor + Supabase; videos alojados en Telegram.",
+  "scripts": {
+    "postinstall": "node scripts/copy-vendor.js",
+    "dev": "node dev-server.js",
+    "assets:prepare": "node scripts/prepare-assets.js",
+    "assets": "capacitor-assets generate",
+    "native:configure": "node scripts/configure-native.js",
+    "version:apply": "node scripts/set-version.js"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/app": "^6.0.0",
+    "@capacitor/core": "^6.2.0",
+    "@supabase/supabase-js": "^2.45.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^6.2.0"
+  }
+}
