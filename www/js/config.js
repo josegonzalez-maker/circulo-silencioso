@@ -4,5 +4,5 @@
 window.CONFIG = {
   supabaseUrl: 'https://panmdmufshhzxpzzplyk.supabase.co',
   supabaseKey: 'sb_publishable_TO5xjxiD-kNpSg5LCRY2TA_sbMosU7T',
-  version: '0.1.0'
+  version: '0.4.0'
 };

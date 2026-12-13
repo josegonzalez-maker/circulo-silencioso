@@ -49,4 +49,33 @@ function configureAndroid() {
   console.log('Android: bloqueo de capturas (FLAG_SECURE) agregado (' + p + ')');
 }
 
+/* ENLACES DE CORREO: los correos de Supabase (confirmar cuenta, recuperar
+ * contraseña) redirigen a <appId>://auth. Este filtro hace que Android abra
+ * la app con ese enlace. También declara el permiso de notificaciones
+ * (Android 13+). */
+function configureManifest() {
+  const p = path.join(root, 'android', 'app', 'src', 'main', 'AndroidManifest.xml');
+  let xml = fs.readFileSync(p, 'utf8');
+  if (xml.indexOf(`android:scheme="${config.appId}"`) === -1) {
+    const filtro =
+      '            <intent-filter>\n' +
+      '                <action android:name="android.intent.action.VIEW" />\n' +
+      '                <category android:name="android.intent.category.DEFAULT" />\n' +
+      '                <category android:name="android.intent.category.BROWSABLE" />\n' +
+      `                <data android:scheme="${config.appId}" android:host="auth" />\n` +
+      '            </intent-filter>\n\n';
+    const i = xml.indexOf('        </activity>');
+    if (i === -1) {
+      console.error('ERROR: no se encontro </activity> en AndroidManifest.xml; los enlaces de correo no abririan la app.');
+      process.exit(1);
+    }
+    xml = xml.slice(0, i) + filtro + xml.slice(i);
+    console.log('Android: enlaces de correo (' + config.appId + '://auth) agregados');
+  }
+  const permiso = '<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />';
+  if (xml.indexOf('POST_NOTIFICATIONS') === -1) xml = xml.replace('</manifest>', '    ' + permiso + '\n</manifest>');
+  fs.writeFileSync(p, xml);
+}
+
 configureAndroid();
+configureManifest();
