@@ -6,6 +6,9 @@
     "androidScheme": "https"
   },
   "android": {
-    "backgroundColor": "#FFFFFF"
+    "backgroundColor": "#FFFFFF",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false,
+    "captureInput": true
   }
 }

@@ -13,7 +13,6 @@ on:
       - "resources/**"
       - "capacitor.config.json"
       - "package.json"
-      - "firma/**"
       - ".github/workflows/android.yml"
 
 jobs:
@@ -59,22 +58,38 @@ jobs:
       - name: Aplicar version (package.json -> build.gradle)
         run: npm run version:apply -- android
 
-      # Firma fija: permite instalar cada version encima de la anterior.
-      - name: Usar la firma fija del APK
+      # Firma PRIVADA: la llave vive solo en los Secrets de GitHub (nunca en el
+      # repositorio). Sin ella no se compila: un APK con firma pública podría
+      # ser imitado por una app falsa. Ver CONFIGURAR.md → "Firma privada".
+      - name: Preparar la firma privada
+        env:
+          FIRMA_ARCHIVO: ${{ secrets.FIRMA_ARCHIVO_BASE64 }}
         run: |
-          mkdir -p ~/.android
-          cp firma/debug.keystore ~/.android/debug.keystore
+          if [ -z "$FIRMA_ARCHIVO" ]; then
+            echo "::error::Falta el secreto FIRMA_ARCHIVO_BASE64. Crea la firma privada con 'npm run firma:crear' y cárgala en GitHub (ver CONFIGURAR.md)."
+            exit 1
+          fi
+          echo "$FIRMA_ARCHIVO" | base64 -d > "$RUNNER_TEMP/firma.p12"
+          echo "CS_KEYSTORE_PATH=$RUNNER_TEMP/firma.p12" >> "$GITHUB_ENV"
 
+      # Versión de producción: sin depuración remota del WebView ni modo debug
       - name: Compilar APK
+        env:
+          CS_KEYSTORE_PASSWORD: ${{ secrets.FIRMA_CLAVE }}
+          CS_KEY_ALIAS: ${{ secrets.FIRMA_ALIAS }}
         run: |
           cd android
           chmod +x ./gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Borrar la firma del equipo de compilación
+        if: always()
+        run: rm -f "$RUNNER_TEMP/firma.p12"
 
       - name: Renombrar APK con la version
         run: |
           VERSION=$(node -p "require('./package.json').version")
-          cp android/app/build/outputs/apk/debug/app-debug.apk "CirculoSilencioso-${VERSION}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "CirculoSilencioso-${VERSION}.apk"
           echo "APK_NAME=CirculoSilencioso-${VERSION}.apk" >> "$GITHUB_ENV"
 
       - name: Publicar APK como artefacto

@@ -22,3 +22,9 @@ build/
 Thumbs.db
 *.log
 .env
+
+# Firmas del APK: NUNCA en el repositorio (permitirían publicar una app falsa)
+/firma/
+*.keystore
+*.jks
+*.p12

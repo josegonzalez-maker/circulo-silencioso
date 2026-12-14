@@ -77,5 +77,50 @@ function configureManifest() {
   fs.writeFileSync(p, xml);
 }
 
+/* SEGURIDAD DEL MANIFIESTO: sin copias de seguridad de la app (evita extraer la
+ * sesión con "adb backup") y sin tráfico HTTP sin cifrar. */
+function configureSeguridad() {
+  const p = path.join(root, 'android', 'app', 'src', 'main', 'AndroidManifest.xml');
+  let xml = fs.readFileSync(p, 'utf8');
+  xml = xml.replace('android:allowBackup="true"', 'android:allowBackup="false"');
+  if (xml.indexOf('android:allowBackup="false"') === -1) {
+    console.error('ERROR: no se pudo desactivar allowBackup en AndroidManifest.xml.');
+    process.exit(1);
+  }
+  if (xml.indexOf('android:usesCleartextTraffic') === -1) {
+    xml = xml.replace('android:allowBackup="false"', 'android:allowBackup="false"\n        android:fullBackupContent="false"\n        android:usesCleartextTraffic="false"');
+  }
+  fs.writeFileSync(p, xml);
+  console.log('Android: copias de seguridad y tráfico sin cifrar desactivados');
+}
+
+/* FIRMA PRIVADA: el APK de producción se firma con una llave que solo está en
+ * los Secrets de GitHub (nunca en el repositorio). Las variables CS_KEYSTORE_*
+ * las define el workflow. */
+function configureFirma() {
+  const p = path.join(root, 'android', 'app', 'build.gradle');
+  let g = fs.readFileSync(p, 'utf8');
+  if (g.indexOf('signingConfigs') !== -1) { console.log('Android: firma privada ya configurada'); return; }
+  const bloque =
+    '    signingConfigs {\n' +
+    '        release {\n' +
+    '            storeFile file(System.getenv("CS_KEYSTORE_PATH") ?: "falta-firma.p12")\n' +
+    '            storePassword System.getenv("CS_KEYSTORE_PASSWORD")\n' +
+    '            keyAlias System.getenv("CS_KEY_ALIAS")\n' +
+    '            keyPassword System.getenv("CS_KEYSTORE_PASSWORD")\n' +
+    '            storeType "pkcs12"\n' +
+    '        }\n' +
+    '    }\n';
+  if (!/\n    buildTypes \{\n        release \{\n/.test(g)) {
+    console.error('ERROR: build.gradle no tiene la forma esperada; no se pudo configurar la firma privada.');
+    process.exit(1);
+  }
+  g = g.replace(/\n    buildTypes \{\n        release \{\n/, '\n' + bloque + '    buildTypes {\n        release {\n            signingConfig signingConfigs.release\n            debuggable false\n');
+  fs.writeFileSync(p, g);
+  console.log('Android: firma privada configurada para la versión de producción');
+}
+
 configureAndroid();
 configureManifest();
+configureSeguridad();
+configureFirma();

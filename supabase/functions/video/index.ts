@@ -23,14 +23,19 @@ const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const API_ID = Number(Deno.env.get("TELEGRAM_API_ID") || 0);
 const API_HASH = Deno.env.get("TELEGRAM_API_HASH") || "";
-const BOT_TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") || "";
+const BOT_TOKEN_CRUDO = Deno.env.get("TELEGRAM_BOT_TOKEN") || "";
+// Tolera errores comunes al pegar el token: espacios, saltos de línea, comillas o el prefijo "bot"
+const BOT_TOKEN = BOT_TOKEN_CRUDO.trim().replace(/^["'`]+|["'`]+$/g, "").trim().replace(/^bot(?=\d)/i, "");
 
 const PARTE = 1024 * 1024;          // bytes por respuesta
 const PEDIDO = 512 * 1024;          // tamaño de cada lectura a Telegram (divide 1 MB)
 const VIGENCIA_SEG = 4 * 60 * 60;   // duración del enlace firmado
 
-const CORS = {
-  "Access-Control-Allow-Origin": "*",
+// Solo la app (Capacitor sirve la web desde https://localhost) y el servidor de pruebas local
+const ORIGENES = new Set(["https://localhost", "http://localhost", "capacitor://localhost", "http://localhost:5180"]);
+const CORS: Record<string, string> = {
+  "Access-Control-Allow-Origin": "https://localhost",
+  "Vary": "Origin",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, range",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Expose-Headers": "content-range, content-length, accept-ranges",
@@ -39,7 +44,12 @@ const CORS = {
 const admin = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
 
 function json(cuerpo: unknown, estado = 200) {
-  return new Response(JSON.stringify(cuerpo), { status: estado, headers: { ...CORS, "Content-Type": "application/json" } });
+  return new Response(JSON.stringify(cuerpo), { status: estado, headers: { ...CORS, "Content-Type": "application/json", "X-Content-Type-Options": "nosniff" } });
+}
+function conOrigen(req: Request) {
+  const o = req.headers.get("Origin");
+  if (o && ORIGENES.has(o)) CORS["Access-Control-Allow-Origin"] = o;
+  else CORS["Access-Control-Allow-Origin"] = "https://localhost";
 }
 
 // ------------------------------------------------------------ token firmado
@@ -51,15 +61,25 @@ async function hmac(datos: string) {
     { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return b64url(new Uint8Array(await crypto.subtle.sign("HMAC", claveHmac, new TextEncoder().encode(datos))));
 }
+// Comparación en tiempo constante (evita adivinar la firma midiendo tiempos)
+function iguales(a: string, b: string) {
+  if (a.length !== b.length) return false;
+  let d = 0;
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
+}
 async function firmar(carga: Record<string, unknown>) {
   const cuerpo = b64url(new TextEncoder().encode(JSON.stringify(carga)));
   return `${cuerpo}.${await hmac(cuerpo)}`;
 }
 async function verificar(token: string): Promise<{ v: string; u: string; exp: number } | null> {
-  const [cuerpo, firma] = (token || "").split(".");
-  if (!cuerpo || !firma || (await hmac(cuerpo)) !== firma) return null;
-  const carga = JSON.parse(new TextDecoder().decode(desdeB64url(cuerpo)));
-  return carga.exp > Date.now() / 1000 ? carga : null;
+  if (!token || token.length > 1000) return null;
+  const [cuerpo, firma] = token.split(".");
+  if (!cuerpo || !firma || !iguales(await hmac(cuerpo), firma)) return null;
+  try {
+    const carga = JSON.parse(new TextDecoder().decode(desdeB64url(cuerpo)));
+    return typeof carga.exp === "number" && carga.exp > Date.now() / 1000 ? carga : null;
+  } catch { return null; }
 }
 
 // --------------------------------------------------------------- Telegram
@@ -141,7 +161,7 @@ async function pedirEnlace(req: Request) {
   if (!u?.user) return json({ error: "Sesión no válida" }, 401);
 
   const { video_id } = await req.json().catch(() => ({}));
-  if (!video_id) return json({ error: "Falta video_id" }, 400);
+  if (typeof video_id !== "string" || !/^[0-9a-f-]{36}$/i.test(video_id)) return json({ error: "Falta video_id" }, 400);
   const { data: acceso, error } = await usuario.rpc("tiene_acceso", { p_video_id: video_id });
   if (error) return json({ error: error.message }, 400);
   if (!acceso) return json({ error: "No tienes acceso a este video" }, 403);
@@ -154,9 +174,22 @@ async function pedirEnlace(req: Request) {
   return json({ url: `${SUPABASE_URL}/functions/v1/video?t=${encodeURIComponent(token)}` });
 }
 
+// Estado de la cuenta (se consulta como máximo una vez por minuto por usuario)
+const cacheActivos = new Map<string, { ok: boolean; hasta: number }>();
+async function cuentaActiva(uid: string) {
+  const c = cacheActivos.get(uid);
+  if (c && c.hasta > Date.now()) return c.ok;
+  const { data } = await admin.from("perfiles").select("activo").eq("id", uid).maybeSingle();
+  const ok = !!data?.activo;
+  cacheActivos.set(uid, { ok, hasta: Date.now() + 60_000 });
+  if (cacheActivos.size > 5000) cacheActivos.clear();
+  return ok;
+}
+
 async function transmitir(req: Request) {
   const carga = await verificar(new URL(req.url).searchParams.get("t") || "");
   if (!carga) return new Response("Enlace vencido", { status: 403, headers: CORS });
+  if (!(await cuentaActiva(carga.u))) return new Response("Cuenta no disponible", { status: 403, headers: CORS });
 
   let doc: Api.Document;
   try { doc = await documento(carga.v); }
@@ -201,6 +234,7 @@ async function transmitir(req: Request) {
 }
 
 Deno.serve(async (req) => {
+  conOrigen(req);
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
     if (req.method === "POST") return await pedirEnlace(req);

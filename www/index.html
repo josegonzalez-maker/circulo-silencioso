@@ -4,6 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#2F7A5F">
+  <!-- Política de seguridad: solo se cargan scripts de la propia app y solo se conecta a Supabase.
+       'unsafe-inline' en script-src es necesario porque Capacitor inyecta su puente nativo en línea. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://panmdmufshhzxpzzplyk.supabase.co; media-src 'self' blob: https://panmdmufshhzxpzzplyk.supabase.co; connect-src 'self' https://panmdmufshhzxpzzplyk.supabase.co wss://panmdmufshhzxpzzplyk.supabase.co; font-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'self' blob:">
+  <meta name="referrer" content="no-referrer">
   <title>Círculo Silencioso</title>
   <link rel="icon" href="img/logo.jpg">
   <link rel="stylesheet" href="css/app.css">
@@ -14,6 +18,10 @@
     <a href="#/inicio" data-ruta="inicio">
       <svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
       <span>Inicio</span>
+    </a>
+    <a href="#/salas" data-ruta="salas">
+      <svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>
+      <span>Salas</span>
     </a>
     <a href="#/recargar" data-ruta="recargar">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg>

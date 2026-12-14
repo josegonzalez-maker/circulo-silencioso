@@ -301,3 +301,200 @@ a.btn { text-decoration: none; }
 .opciones input { position: absolute; opacity: 0; pointer-events: none; }
 .opciones span { display: block; text-align: center; padding: 12px 8px; border: 1.5px solid var(--linea); border-radius: 12px; font-weight: 600; }
 .opciones input:checked + span { border-color: var(--verde); background: var(--verde-claro); color: var(--verde-osc); }
+
+/* ---------- Tipos de estudio, avance y evaluaciones ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip.tipo-tema { background: var(--verde-claro); color: var(--verde-osc); }
+.chip.tipo-taller { background: #E6EEF9; color: #1F4E8C; }
+.chip.tipo-curso { background: #FBF1DE; color: #8A5A12; }
+.progreso { display: block; height: 8px; border-radius: 6px; background: var(--linea); overflow: hidden; margin: 6px 0 4px; }
+.progreso > span { display: block; height: 100%; background: var(--verde); border-radius: 6px; }
+.avance-mini { margin-top: 8px; }
+.avance-mini small, .avance small { color: var(--gris); font-size: .82rem; }
+.avance .fila { border: 0; padding: 0; }
+.inscribir { background: #FBF1DE; }
+.inscribir p { margin: 6px 0 12px; color: #6B4A12; font-size: .92rem; }
+.precio.bloqueado { background: var(--linea); color: var(--gris); }
+.video.cerrado { opacity: .65; }
+.video .mini { position: relative; }
+.paso-num { position: absolute; top: 4px; left: 4px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--verde); color: #fff; font-size: .78rem; font-weight: 700; display: grid; place-items: center; }
+.eval-linea { margin-top: 6px; font-size: .82rem; color: var(--gris); }
+.estrellas { color: var(--oro); letter-spacing: 1px; white-space: nowrap; }
+.estrellas.grande { font-size: 1.4rem; margin: 4px 0; }
+.comentario { font-style: italic; color: var(--tinta); margin: 6px 0 0; }
+.eval-tarjeta { margin-top: 14px; }
+.eval-tarjeta .fila { border: 0; padding: 0 0 6px; align-items: center; }
+.pregunta .enunciado, .respuesta .enunciado { margin: 0 0 10px; }
+.pregunta textarea, .pregunta-ed textarea {
+  width: 100%; padding: 12px; font: inherit; border: 1.5px solid var(--linea); border-radius: 12px; resize: vertical; outline: none;
+}
+.pregunta textarea:focus, .pregunta-ed textarea:focus { border-color: var(--verde); box-shadow: 0 0 0 3px var(--verde-claro); }
+.opciones-lista { display: grid; gap: 8px; }
+.opcion-resp { display: flex; gap: 10px; align-items: center; padding: 12px; border: 1.5px solid var(--linea); border-radius: 12px; cursor: pointer; }
+.opcion-resp input { accent-color: var(--verde); width: 18px; height: 18px; flex-shrink: 0; }
+.opcion-resp:has(input:checked) { border-color: var(--verde); background: var(--verde-claro); }
+.opciones-resp { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.opciones-resp li { padding: 6px 10px; border-radius: 8px; }
+.opciones-resp li.correcta { background: var(--verde-claro); color: var(--verde-osc); font-weight: 600; }
+.opciones-resp li.errada { background: #FCEBEA; color: var(--rojo); }
+.texto-resp { white-space: pre-wrap; margin: 0; background: var(--fondo); padding: 10px 12px; border-radius: 10px; }
+.mas { color: var(--verde); }
+.menos { color: var(--rojo); }
+
+/* Estrellas para calificar */
+.estrellas-sel { display: flex; gap: 6px; margin: 8px 0 16px; }
+.estrellas-sel input { position: absolute; opacity: 0; pointer-events: none; }
+.estrellas-sel span { font-size: 2.2rem; line-height: 1; color: var(--linea); cursor: pointer; }
+.estrellas-sel label.llena span { color: var(--oro); }
+
+/* Secuencia de videos (admin) */
+.paso-video { justify-content: flex-start; flex-wrap: wrap; row-gap: 8px; }
+.paso-video .num { width: 28px; height: 28px; border-radius: 50%; background: var(--verde-claro); color: var(--verde-osc); font-weight: 700; display: grid; place-items: center; flex-shrink: 0; font-size: .85rem; }
+.paso-video .paso-info { flex: 1; min-width: 0; text-decoration: none; color: var(--tinta); }
+.paso-acciones { display: flex; gap: 6px; align-items: center; width: 100%; padding-left: 40px; }
+.paso-acciones .btn.chico { margin-right: auto; }
+.paso-acciones .btn.chico { width: auto; }
+.flechita { width: 32px; height: 32px; border: 0; border-radius: 8px; background: var(--fondo); color: var(--verde-osc); cursor: pointer; font-size: .8rem; }
+.flechita[disabled] { opacity: .3; cursor: default; }
+.eval-marca { color: var(--gris); }
+.eval-marca.si { color: var(--verde-osc); font-weight: 600; }
+.eval-marca.off { color: var(--oro); }
+.avance-fila { text-decoration: none; color: var(--tinta); align-items: center; }
+.avance-fila > span:first-child { flex: 1; }
+
+/* Editor de evaluación (admin) */
+.pregunta-ed { border: 1.5px dashed var(--linea); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+.pregunta-ed .fila { border: 0; padding: 0 0 8px; align-items: center; }
+.pregunta-ed .fila .btn { width: auto; }
+.pregunta-ed .campo { margin-bottom: 10px; }
+.opcion-ed { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+.opcion-ed input[type=radio] { accent-color: var(--verde); width: 20px; height: 20px; flex-shrink: 0; }
+.opcion-ed input[type=text] { flex: 1; min-width: 0; padding: 10px 12px; border: 1.5px solid var(--linea); border-radius: 10px; font: inherit; }
+
+/* Formas de pago (recarga) */
+.metodos { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.metodo { cursor: pointer; }
+.metodo input { position: absolute; opacity: 0; pointer-events: none; }
+.metodo > span { display: block; text-align: center; padding: 12px 8px; border: 1.5px solid var(--linea); border-radius: 12px; background: var(--blanco); height: 100%; }
+.metodo strong { display: block; font-size: .92rem; }
+.metodo small { display: block; color: var(--gris); font-size: .78rem; margin-top: 2px; }
+.metodo input:checked + span { border-color: var(--verde); background: var(--verde-claro); }
+.datos-pago .dato { align-items: center; }
+.datos-pago .dato b { word-break: break-all; }
+.copiar-dato { border: 0; background: var(--verde-claro); color: var(--verde-osc); border-radius: 8px; padding: 4px 8px; font-size: .78rem; font-weight: 700; cursor: pointer; margin-left: 6px; }
+
+/* ---------- 0.6.0 · Sugerencias ---------- */
+.chips-sel { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips-sel label { cursor: pointer; }
+.chips-sel input { position: absolute; opacity: 0; pointer-events: none; }
+.chips-sel span { display: inline-block; padding: 8px 12px; border: 1.5px solid var(--linea); border-radius: 999px; font-size: .88rem; font-weight: 600; }
+.chips-sel input:checked + span { border-color: var(--verde); background: var(--verde-claro); color: var(--verde-osc); }
+.menu-item.sugerencia { align-items: flex-start; }
+.menu-item.sugerencia small { white-space: pre-wrap; word-break: break-word; }
+.menu-item .respuesta { color: var(--verde-osc) !important; background: var(--verde-claro); padding: 6px 8px; border-radius: 8px; margin-top: 6px !important; }
+button.menu-item { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--linea); font: inherit; text-align: left; cursor: pointer; }
+button.menu-item:last-child { border-bottom: 0; }
+
+/* ---------- Paquetes y calculadora ---------- */
+.paquete.destacado .paquete-caja { border-color: var(--oro); position: relative; }
+.paquete-etiqueta { justify-self: start; background: var(--oro); color: #5a3d00; font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; padding: 3px 9px; border-radius: 999px; }
+.paquete-unidad b { color: var(--verde-osc); }
+.paquete-rinde { color: var(--verde-osc) !important; font-weight: 700; }
+.calculadora summary { cursor: pointer; list-style: none; }
+.calculadora summary::-webkit-details-marker { display: none; }
+.calculadora summary::after { content: '›'; float: right; color: var(--gris); font-size: 1.3rem; line-height: 1; transition: transform .2s; }
+.calculadora[open] summary::after { transform: rotate(90deg); }
+.calculadora select { width: 100%; }
+
+/* ---------- Asistente de precios ---------- */
+.asistente-link { background: var(--blanco); border-radius: var(--radio); box-shadow: var(--sombra); margin-bottom: 14px; border: 1.5px solid var(--oro) !important; }
+.sugerencia-precio { display: flex; gap: 10px; align-items: center; justify-content: space-between; background: #FBF6E9; border: 1px solid #F0DDAE; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; }
+.sugerencia-precio small { display: block; color: var(--gris); font-size: .8rem; margin-top: 2px; }
+.sugerencia-precio .btn { flex-shrink: 0; width: auto; }
+.sug-video { padding: 10px 0; border-top: 1px solid var(--linea); display: grid; gap: 4px; }
+.sug-video:first-of-type { border-top: 0; }
+.sug-cab { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.sug-cab a { color: var(--tinta); text-decoration: none; }
+.sug-video small { color: var(--gris); font-size: .82rem; }
+.sug-video details summary { color: var(--verde-osc); font-size: .84rem; cursor: pointer; }
+.sug-video ul, .guia ul { margin: 6px 0 0; padding-left: 18px; font-size: .86rem; color: var(--tinta); }
+.guia li { margin-bottom: 6px; }
+.guia summary { cursor: pointer; }
+.sug-video .btn { justify-self: start; width: auto; }
+.rinde { margin: 10px 0 0; padding: 8px 10px; border-radius: 10px; font-weight: 600; font-size: .9rem; }
+.rinde.bien { background: var(--verde-claro); color: var(--verde-osc); }
+.rinde.bajo { background: #FCEBEA; color: var(--rojo); }
+.rinde.alto { background: #FBF1DE; color: #8A5A12; }
+
+/* ---------- Salas y chat ---------- */
+.invitacion { border: 1.5px solid var(--verde); }
+.opciones-entrada { display: grid; gap: 8px; margin-bottom: 14px; }
+.lista-miembros { max-height: 45vh; overflow-y: auto; }
+.opcion { display: flex; gap: 10px; align-items: center; padding: 12px; border: 1.5px solid var(--linea); border-radius: 12px; cursor: pointer; }
+.opcion input { accent-color: var(--verde); width: 18px; height: 18px; flex-shrink: 0; }
+.opcion strong { display: block; }
+.opcion small { display: block; color: var(--gris); font-size: .84rem; }
+.opcion:has(input:checked) { border-color: var(--verde); background: var(--verde-claro); }
+body.en-chat #app { padding-bottom: 0; }
+body.en-chat .nav { display: none; }
+.chat { display: flex; flex-direction: column; height: calc(100dvh - 65px - env(safe-area-inset-top)); }
+.chat-info { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 14px; background: var(--blanco); border-bottom: 1px solid var(--linea); font-size: .88rem; color: var(--gris); }
+.chat-info .btn { width: auto; flex-shrink: 0; }
+.chat-mensajes { flex: 1; overflow-y: auto; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.chat-sistema { align-self: center; text-align: center; font-size: .8rem; color: var(--gris); background: var(--blanco); padding: 5px 12px; border-radius: 999px; margin: 2px 0; max-width: 90%; }
+.msg { align-self: flex-start; max-width: 82%; background: var(--blanco); border-radius: 4px 14px 14px 14px; padding: 7px 11px 5px; box-shadow: var(--sombra); }
+.msg.mio { align-self: flex-end; background: var(--verde-claro); border-radius: 14px 4px 14px 14px; }
+.msg p { margin: 0; white-space: pre-wrap; word-break: break-word; }
+.msg time { display: block; text-align: right; font-size: .7rem; color: var(--gris); margin-top: 2px; }
+.msg-autor { display: block; border: 0; background: none; padding: 0; margin-bottom: 2px; color: var(--verde-osc); font-weight: 700; font-size: .82rem; cursor: pointer; font-family: inherit; }
+.chat-enviar { display: flex; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--blanco); border-top: 1px solid var(--linea); }
+.chat-enviar input { flex: 1; min-width: 0; padding: 12px 14px; border: 1.5px solid var(--linea); border-radius: 999px; font: inherit; }
+.chat-enviar .btn { width: auto; padding: 0 18px; border-radius: 999px; }
+
+/* ---------- 0.7.0: versión, suspensión, niveles y pruebas ---------- */
+.barra-titulo { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.15; }
+.barra-titulo h1 { flex: none; }
+.barra .version { font-size: .68rem; color: var(--gris); font-weight: 600; letter-spacing: .02em; }
+.version-acceso { text-align: center; color: var(--gris); font-size: .8rem; margin: 28px 0 0; }
+.aviso-error { background: #FDECEC; color: #9B1C1C; }
+.aviso-nivel { background: #F1ECFB; color: #4B2A86; }
+.chip.nivel { background: #F1ECFB; color: #4B2A86; text-decoration: none; }
+.chip.nivel.falta { background: #FDECEC; color: #9B1C1C; }
+.saludo .chip.nivel { margin-left: 6px; vertical-align: middle; }
+.nivel-grande { font-size: 1.4rem; color: #4B2A86; }
+.nivel-grande small { font-size: .8rem; color: var(--gris); font-weight: 600; }
+.niveles { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 8px; }
+.niveles span { height: 8px; border-radius: 4px; background: var(--fondo); }
+.niveles span.lleno { background: #7A4FD0; }
+.prueba-fila { text-decoration: none; color: inherit; }
+.cuenta-suspendida { border: 2px solid #E8B4B4; }
+.subtitulo { font-size: .95rem; margin: 14px 0 4px; }
+.enlace-btn { background: none; border: 0; padding: 4px 0; color: #9B1C1C; font-weight: 700; font-size: .85rem; cursor: pointer; }
+
+/* ---------- 0.8.0: pestañas del inicio, novedades y mensajes ---------- */
+.pestanas-inicio { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--fondo); border-radius: 14px; padding: 4px; margin: 0 0 16px; }
+.pestanas-inicio.dos { grid-template-columns: repeat(2, 1fr); }
+.pestanas-inicio a { text-align: center; padding: 9px 2px; border-radius: 10px; font-size: .82rem; font-weight: 700; color: var(--gris); text-decoration: none; white-space: nowrap; }
+.pestanas-inicio a.activa { background: #fff; color: var(--verde-osc); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.marca-nuevo { display: inline-flex; align-items: center; margin-left: 3px; color: #D32F2F; font-weight: 800; font-size: .78rem; }
+.marca-nuevo b { font-size: 1rem; line-height: 1; margin-right: 1px; }
+.cinta-nuevo { position: absolute; top: 10px; left: 10px; background: #D32F2F; color: #fff; font-size: .75rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
+.tema .portada { position: relative; }
+.nuevo-chip { background: #FDECEC; color: #D32F2F; font-weight: 800; font-size: .72rem; padding: 2px 8px; border-radius: 999px; }
+.nav a { position: relative; }
+.punto-nav { position: absolute; top: 2px; left: 50%; margin-left: 6px; background: #D32F2F; color: #fff; font-size: .65rem; font-weight: 800; min-width: 17px; height: 17px; line-height: 17px; padding: 0 4px; border-radius: 9px; text-align: center; }
+.punto-nav[hidden] { display: none; }
+.eval-item .estrellas { display: block; }
+.precio.nuevo { background: #FDECEC; color: #D32F2F; }
+.conversacion.nueva strong { color: var(--verde-osc); }
+.contador-msg { background: #D32F2F; color: #fff; font-size: .75rem; font-weight: 800; min-width: 22px; height: 22px; line-height: 22px; border-radius: 11px; text-align: center; padding: 0 6px; }
+.lista-buscar { display: grid; gap: 6px; max-height: 260px; overflow-y: auto; }
+.opcion-usuario { text-align: left; background: var(--fondo); border: 0; border-radius: 10px; padding: 11px 12px; font-weight: 600; font-size: .95rem; cursor: pointer; }
+
+/* ---------- 0.8.0: usuarios con país y acceso directo a mensajes ---------- */
+.usuario-fila { padding: 0; gap: 0; }
+.usuario-fila .usuario-link { flex: 1; display: flex; align-items: center; gap: 12px; padding: 14px 4px 14px 16px; color: inherit; text-decoration: none; min-width: 0; }
+.usuario-fila .usuario-link > span:nth-child(2) { flex: 1; min-width: 0; }
+.usuario-fila .bandera { font-size: 1.6rem; line-height: 1; }
+.usuario-fila .chip.nivel { padding: 1px 8px; font-size: .72rem; }
+.btn-msg { display: flex; align-items: center; justify-content: center; width: 48px; align-self: stretch; text-decoration: none; font-size: 1.25rem; border-left: 1px solid var(--fondo); }

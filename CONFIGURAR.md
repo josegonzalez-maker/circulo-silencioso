@@ -28,3 +28,23 @@ No compartas estos valores por chat: se escriben directamente en Supabase.
 ## 3. Tu cuenta de administrador
 Regístrate en la app y avisa para asignarte el rol de administrador.
 Desde el panel podrás asignar a otros administradores.
+
+## 4. Firma privada del APK (obligatoria desde la 0.8.0)
+
+La firma anterior estaba en el repositorio público, y cualquiera podía usarla para firmar
+una app falsa que se instalara como "actualización". Ahora la firma es privada:
+
+1. En la carpeta del proyecto ejecuta una sola vez: `npm run firma:crear`
+2. Se crea la carpeta **Documentos/CirculoSilencioso-FIRMA-PRIVADA** con la llave y el archivo
+   `SECRETOS-GITHUB.txt`. **Haz una copia de esa carpeta** en un pendrive o nube privada: si se
+   pierde, no podrás publicar actualizaciones.
+3. En GitHub → repositorio → Settings → Secrets and variables → Actions, crea los 3 secretos
+   que indica `SECRETOS-GITHUB.txt` (FIRMA_ALIAS, FIRMA_CLAVE, FIRMA_ARCHIVO_BASE64).
+4. Como cambia la firma, cada usuario debe **desinstalar la app una vez** e instalar la 0.8.0.
+   De ahí en adelante las actualizaciones se instalan encima como siempre.
+
+## 5. Ajustes de seguridad en Supabase (Authentication)
+
+- **Sign In / Providers → Email**: activa *Confirm email*, *Secure password change* y
+  *Prevent use of leaked passwords*; longitud mínima **8** y requisitos de letras y números.
+- **URL Configuration → Redirect URLs**: deja solo `com.circulosilencioso.aula://auth`.
