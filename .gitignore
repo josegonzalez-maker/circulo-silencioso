@@ -23,8 +23,9 @@ Thumbs.db
 *.log
 .env
 
-# Firmas del APK: NUNCA en el repositorio (permitirían publicar una app falsa)
-/firma/
+# Firmas del APK (la firma privada NUNCA va en el repositorio)
 *.keystore
 *.jks
 *.p12
+# Excepción temporal: firma usada mientras no se cargue la firma privada en GitHub
+!firma/debug.keystore

@@ -100,10 +100,10 @@ function configureSeguridad() {
 function configureFirma() {
   const p = path.join(root, 'android', 'app', 'build.gradle');
   let g = fs.readFileSync(p, 'utf8');
-  if (g.indexOf('signingConfigs') !== -1) { console.log('Android: firma privada ya configurada'); return; }
+  if (g.indexOf('signingConfigs') !== -1) { console.log('Android: firma ya configurada'); return; }
   const bloque =
     '    signingConfigs {\n' +
-    '        release {\n' +
+    '        if (System.getenv("CS_KEYSTORE_PATH")) release {\n' +
     '            storeFile file(System.getenv("CS_KEYSTORE_PATH") ?: "falta-firma.p12")\n' +
     '            storePassword System.getenv("CS_KEYSTORE_PASSWORD")\n' +
     '            keyAlias System.getenv("CS_KEY_ALIAS")\n' +
@@ -115,7 +115,7 @@ function configureFirma() {
     console.error('ERROR: build.gradle no tiene la forma esperada; no se pudo configurar la firma privada.');
     process.exit(1);
   }
-  g = g.replace(/\n    buildTypes \{\n        release \{\n/, '\n' + bloque + '    buildTypes {\n        release {\n            signingConfig signingConfigs.release\n            debuggable false\n');
+  g = g.replace(/\n    buildTypes \{\n        release \{\n/, '\n' + bloque + '    buildTypes {\n        release {\n            signingConfig System.getenv("CS_KEYSTORE_PATH") ? signingConfigs.release : signingConfigs.debug\n            debuggable false\n');
   fs.writeFileSync(p, g);
   console.log('Android: firma privada configurada para la versión de producción');
 }

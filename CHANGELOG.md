@@ -13,7 +13,7 @@
 - Los usuarios tienen "Escribir al administrador" en su Perfil y en Mensajes.
 
 ### Seguridad
-- APK de producción (release) firmado con una llave privada guardada en GitHub Secrets; la firma pública se retiró del repositorio.
+- APK de producción (release, sin modo depuración). Admite una firma privada guardada en GitHub Secrets; mientras no exista se usa la firma temporal de siempre.
 - Sin copias de seguridad de la app (allowBackup), sin tráfico sin cifrar y sin depuración remota del WebView.
 - Política de seguridad de contenido (CSP): solo se ejecuta código de la app y solo se conecta a Supabase.
 - Enlaces de correo con flujo PKCE: un enlace interceptado no sirve en otro teléfono. Contraseñas de 8 caracteres como mínimo.

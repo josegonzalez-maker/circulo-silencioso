@@ -58,19 +58,23 @@ jobs:
       - name: Aplicar version (package.json -> build.gradle)
         run: npm run version:apply -- android
 
-      # Firma PRIVADA: la llave vive solo en los Secrets de GitHub (nunca en el
-      # repositorio). Sin ella no se compila: un APK con firma pública podría
-      # ser imitado por una app falsa. Ver CONFIGURAR.md → "Firma privada".
-      - name: Preparar la firma privada
+      # Firma del APK. Si existen los Secrets de la firma PRIVADA se usa esa
+      # (recomendado, ver CONFIGURAR.md → "Firma privada"). Mientras tanto se usa
+      # la firma temporal del repositorio, la misma de las versiones anteriores,
+      # para que la app se instale encima sin desinstalar.
+      - name: Preparar la firma
         env:
           FIRMA_ARCHIVO: ${{ secrets.FIRMA_ARCHIVO_BASE64 }}
         run: |
-          if [ -z "$FIRMA_ARCHIVO" ]; then
-            echo "::error::Falta el secreto FIRMA_ARCHIVO_BASE64. Crea la firma privada con 'npm run firma:crear' y cárgala en GitHub (ver CONFIGURAR.md)."
-            exit 1
+          if [ -n "$FIRMA_ARCHIVO" ]; then
+            echo "$FIRMA_ARCHIVO" | base64 -d > "$RUNNER_TEMP/firma.p12"
+            echo "CS_KEYSTORE_PATH=$RUNNER_TEMP/firma.p12" >> "$GITHUB_ENV"
+            echo "Usando la firma privada"
+          else
+            mkdir -p ~/.android
+            cp firma/debug.keystore ~/.android/debug.keystore
+            echo "::warning::Se usa la firma temporal del repositorio. Cuando puedas, crea la firma privada (ver CONFIGURAR.md)."
           fi
-          echo "$FIRMA_ARCHIVO" | base64 -d > "$RUNNER_TEMP/firma.p12"
-          echo "CS_KEYSTORE_PATH=$RUNNER_TEMP/firma.p12" >> "$GITHUB_ENV"
 
       # Versión de producción: sin depuración remota del WebView ni modo debug
       - name: Compilar APK
